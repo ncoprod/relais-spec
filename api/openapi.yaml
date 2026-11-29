@@ -27,10 +27,10 @@ paths:
       parameters: [{ $ref: '#/components/parameters/AskId' }]
       responses:
         '200':
-          description: Ledger entries created
+          description: Ledger entries created, and the answer it releases
           content:
             application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/LedgerEntry' } }
+              schema: { $ref: '#/components/schemas/ValidateResult' }
   /ask/{ask_id}/escalate:
     post:
       summary: Route the question to an expert (level 2). Only the difference with what was already paid is due.
@@ -137,6 +137,41 @@ components:
         escalation_reasons: { type: array, items: { type: string }, description: Why level 2 is proposed }
         price_eur: { type: number, description: Price of the proposed level, before validation }
         jurisdiction: { type: string, description: Country searched (given by the requester or inferred from the question) }
+    ValidateResult:
+      type: object
+      required: [payments]
+      properties:
+        payments: { type: array, items: { $ref: '#/components/schemas/LedgerEntry' } }
+        answer: { type: array, items: { $ref: '#/components/schemas/Sentence' }, description: Withheld until this payment }
+        memos: { type: array, items: { $ref: '#/components/schemas/MemoRef' }, description: The memos cited, with the model's why line }
+        brief: { $ref: '#/components/schemas/Brief' }
+    Brief:
+      type: object
+      description: The same answer, laid out to read at a glance. Checked by code, like the answer.
+      properties:
+        parts:
+          type: array
+          items:
+            type: object
+            properties:
+              country: { type: string, description: ISO code. The part rests only on memos whose first jurisdiction is this country }
+              memos: { type: array, items: { type: string } }
+              title: { type: string, maxLength: 80 }
+              summary: { type: string, maxLength: 500, description: Dropped if it holds a figure the memos do not }
+              figures:
+                type: array
+                maxItems: 3
+                description: Key figures; each value appears in a cited memo
+                items: { type: object, properties: { label: { type: string }, value: { type: string } } }
+              points:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    quote: { type: string, description: Word for word from the memo }
+                    translation: { type: string }
+                    memo_id: { type: string }
+                    passage_id: { type: string }
     LedgerEntry:
       type: object
       properties:
