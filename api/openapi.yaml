@@ -137,6 +137,49 @@ components:
         escalation_reasons: { type: array, items: { type: string }, description: Why level 2 is proposed }
         price_eur: { type: number, description: Price of the proposed level, before validation }
         jurisdiction: { type: string, description: Country searched (given by the requester or inferred from the question) }
+        preview: { $ref: '#/components/schemas/Preview' }
+        related:
+          type: array
+          description: "Memos of other firms on the same situation, on another country's law, for a client of a country asked. Not read by the engine, not part of the answer, not paid; contacting the author is free."
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              firm_iso: { type: string }
+              author_id: { type: string }
+              author_name: { type: string }
+              date: { type: string, format: date }
+              question: { type: string, nullable: true, description: Null for a contact-only memo }
+              jurisdictions: { type: array, items: { type: string } }
+              country: { type: string, description: The country asked that the memo names as its client's }
+    Preview:
+      type: object
+      description: What is known before paying. Never what the answer says.
+      properties:
+        checks: { type: object, description: "Code checks: word_for_word, figures_in_memos, in_force_until, country, published, authors" }
+        coverage: { type: object, description: "Aspects of the question the held answer deals with, judged on the answer with every number masked" }
+        found:
+          type: object
+          description: "What was found, written from the question and the memos' catalogue questions only (never a passage nor the answer), and a confidence index computed by code"
+          properties:
+            answers: { enum: [all, part] }
+            not_covered: { type: array, items: { type: string }, description: Aspects of the question the answer does not deal with }
+            parts:
+              type: array
+              items:
+                type: object
+                properties:
+                  country: { type: string }
+                  memo_id: { type: string }
+                  match: { enum: [exact, close, different], description: "The memo's client situation compared with the requester's" }
+                  summary: { type: string }
+            clarify: { type: string, description: A question to ask the requester when a missing fact decides which memo applies; else empty }
+            confidence:
+              type: object
+              properties:
+                score: { type: integer, minimum: 0, maximum: 100 }
+                level: { enum: [high, medium, low] }
+                reasons: { type: array, items: { type: string } }
     ValidateResult:
       type: object
       required: [payments]
@@ -145,6 +188,17 @@ components:
         answer: { type: array, items: { $ref: '#/components/schemas/Sentence' }, description: Withheld until this payment }
         memos: { type: array, items: { $ref: '#/components/schemas/MemoRef' }, description: The memos cited, with the model's why line }
         brief: { $ref: '#/components/schemas/Brief' }
+        receipt:
+          type: object
+          description: "Signed by the node that released the answer; checked by the requester's device on that node's pinned key, for this question and this answer"
+          properties:
+            sha256: { type: string, description: Fingerprint of the answer, brief, cited memo fingerprints and payments }
+            memos: { type: array, items: { type: object, properties: { id: { type: string }, sha256: { type: string } } } }
+            signed_by: { type: string }
+            key_id: { type: string, description: First 16 hex of the SHA-256 of the node's signing key }
+            signature: { type: string }
+            verified: { type: boolean }
+            at: { type: string, format: date-time }
     Brief:
       type: object
       description: "The same answer, laid out to read at a glance. Model text: code keeps only what it can check."
