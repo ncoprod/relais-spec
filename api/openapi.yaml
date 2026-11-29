@@ -147,16 +147,16 @@ components:
         brief: { $ref: '#/components/schemas/Brief' }
     Brief:
       type: object
-      description: The same answer, laid out to read at a glance. Checked by code, like the answer.
+      description: "The same answer, laid out to read at a glance. Model text: code keeps only what it can check."
       properties:
         parts:
           type: array
           items:
             type: object
             properties:
-              country: { type: string, description: ISO code. The part rests only on memos whose first jurisdiction is this country }
+              country: { type: string, description: "ISO code. Code checks that at least one cited memo has this country as its first jurisdiction; the part is refused otherwise" }
               memos: { type: array, items: { type: string } }
-              title: { type: string, maxLength: 80 }
+              title: { type: string, maxLength: 80, description: Empty if it holds a figure the memos do not }
               summary: { type: string, maxLength: 500, description: Dropped if it holds a figure the memos do not }
               figures:
                 type: array
@@ -169,7 +169,7 @@ components:
                   type: object
                   properties:
                     quote: { type: string, description: Word for word from the memo }
-                    translation: { type: string }
+                    translation: { type: string, description: "Model translation, not checked word for word; empty if it holds a figure the memos do not (show the quote)" }
                     memo_id: { type: string }
                     passage_id: { type: string }
     LedgerEntry:
