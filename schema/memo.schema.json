@@ -27,7 +27,7 @@
     "date": { "type": "string", "format": "date" },
     "valid_until": { "type": "string", "format": "date", "description": "After this date the memo can no longer be used for an automatic answer" },
     "language": { "type": "string", "pattern": "^[a-z]{2}$" },
-    "jurisdictions": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z]{2}$" }, "description": "Countries whose law the memo covers" },
+    "jurisdictions": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z]{2}$" }, "description": "The first is the country whose law the memo is about; the others are only countries its client deals with. An answer on a country rests on a memo whose first jurisdiction is that country." },
     "domains": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Codes from taxonomy/domains.json" },
     "question": { "type": "string", "minLength": 20, "description": "The problem as it was asked, anonymised" },
     "solution": { "type": "string", "minLength": 20, "description": "The answer retained, in one paragraph" },
