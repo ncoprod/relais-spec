@@ -23,8 +23,23 @@ paths:
               schema: { $ref: '#/components/schemas/AskResult' }
   /ask/{ask_id}/validate:
     post:
-      summary: The requester accepts the level-1 answer. Payments are written to the ledger.
+      summary: The requester accepts the level-1 answer, or only some countries' reports. Payments are written to the ledger.
       parameters: [{ $ref: '#/components/parameters/AskId' }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                countries:
+                  type: array
+                  maxItems: 8
+                  items: { type: string }
+                  description: >
+                    Countries whose report the requester takes (default: all). The price is the offer price times the
+                    share of cited firms in the chosen parts, computed alike by the router and the node; only these
+                    parts' sentences, brief sections and memos are released, and the receipt signs that filtered answer.
       responses:
         '200':
           description: Ledger entries created, and the answer it releases
@@ -173,6 +188,7 @@ components:
                   memo_id: { type: string }
                   match: { enum: [exact, close, different], description: "The memo's client situation compared with the requester's" }
                   summary: { type: string }
+                  firms: { type: array, items: { type: string }, description: "Firms cited for this country, each billed at the level-1 price" }
             clarify: { type: string, description: A question to ask the requester when a missing fact decides which memo applies; else empty }
             confidence:
               type: object
@@ -180,6 +196,15 @@ components:
                 score: { type: integer, minimum: 0, maximum: 100 }
                 level: { enum: [high, medium, low] }
                 reasons: { type: array, items: { type: string } }
+                factors:
+                  type: array
+                  description: "score = 100 x the product of the weights, rounded. Same answer, same score; a different answer can score differently"
+                  items:
+                    type: object
+                    properties:
+                      label: { type: string, description: "coverage, situation match, word for word, figures, in force, memo age, reviewed by firm" }
+                      value: { type: string }
+                      weight: { type: number, minimum: 0, maximum: 1 }
     ValidateResult:
       type: object
       required: [payments]
