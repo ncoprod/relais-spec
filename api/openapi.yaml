@@ -157,13 +157,13 @@ components:
       description: What is known before paying. Never what the answer says.
       properties:
         checks: { type: object, description: "Code checks: word_for_word, figures_in_memos, in_force_until, country, published, authors" }
-        coverage: { type: object, description: "Aspects of the question the held answer deals with, judged on the answer with every number masked" }
+        coverage: { type: object, description: "Aspects of the question (words of the fixed list above, picked from the question alone) with a yes/no each: does the held answer deal with it, judged on the answer with every number masked. No text from the answer" }
         found:
           type: object
           description: "What was found, written from the question and the memos' catalogue questions only (never a passage nor the answer), and a confidence index computed by code"
           properties:
             answers: { enum: [all, part] }
-            not_covered: { type: array, items: { type: string }, description: Aspects of the question the answer does not deal with }
+            not_covered: { type: array, items: { enum: [rate, threshold, deadline, conditions, exemption, documents, procedure, penalties, scope, treaty] }, description: "Aspects of the question the answer does not deal with: words of a fixed list chosen from the question, never text from the answer" }
             parts:
               type: array
               items:
